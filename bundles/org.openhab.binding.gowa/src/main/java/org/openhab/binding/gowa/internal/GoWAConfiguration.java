@@ -29,4 +29,6 @@ public class GoWAConfiguration {
     public String defaultRecipient = "";
     public int refreshInterval = 60;
     public int minSendInterval = 3;
+    public String webhookSecret = "";
+    public int promptTimeout = 60;
 }

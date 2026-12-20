@@ -12,6 +12,8 @@
  */
 package org.openhab.binding.gowa.internal.action;
 
+import java.util.Arrays;
+
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
 import org.openhab.binding.gowa.internal.handler.GoWAHandler;
@@ -67,5 +69,19 @@ public class GoWAActions implements ThingActions {
 
     public static @Nullable String sendMessage(ThingActions actions, @Nullable String recipient, String text) {
         return ((GoWAActions) actions).sendMessage(recipient, text);
+    }
+
+    @RuleAction(label = "@text/actionSendPromptLabel", description = "@text/actionSendPromptDesc")
+    public @ActionOutput(label = "Message Id", type = "java.lang.String") @Nullable String sendPrompt(
+            @ActionInput(name = "recipient", label = "@text/actionInputRecipientLabel", description = "@text/actionInputRecipientDesc", type = "java.lang.String") @Nullable String recipient,
+            @ActionInput(name = "text", label = "@text/actionInputTextLabel", description = "@text/actionInputTextDesc", type = "java.lang.String", required = true) String text,
+            @ActionInput(name = "buttons", label = "@text/actionInputButtonsLabel", description = "@text/actionInputButtonsDesc", type = "java.lang.String", required = true) String... buttons) {
+        GoWAHandler localHandler = handler;
+        return localHandler == null ? null : localHandler.sendPrompt(recipient, text, Arrays.asList(buttons));
+    }
+
+    public static @Nullable String sendPrompt(ThingActions actions, @Nullable String recipient, String text,
+            String... buttons) {
+        return ((GoWAActions) actions).sendPrompt(recipient, text, buttons);
     }
 }

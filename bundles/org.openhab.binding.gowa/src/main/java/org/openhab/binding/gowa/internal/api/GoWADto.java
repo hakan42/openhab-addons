@@ -12,7 +12,11 @@
  */
 package org.openhab.binding.gowa.internal.api;
 
+import java.util.List;
+
 import org.eclipse.jdt.annotation.NonNullByDefault;
+
+import com.google.gson.annotations.SerializedName;
 
 /**
  * Request bodies of the GoWA API calls used by the binding.
@@ -27,5 +31,19 @@ public final class GoWADto {
 
     /** Body of {@code POST /send/message}. */
     public record TextMessage(String phone, String message) {
+    }
+
+    /** Body of {@code POST /send/interactive} with quick-reply buttons. */
+    public record InteractiveMessage(String phone, String body, List<Button> buttons) {
+    }
+
+    /** A quick-reply button. */
+    public record Button(String name, Params params) {
+        public static Button quickReply(String id, String displayText) {
+            return new Button("quick_reply", new Params(displayText, id));
+        }
+    }
+
+    public record Params(@SerializedName("display_text") String displayText, String id) {
     }
 }

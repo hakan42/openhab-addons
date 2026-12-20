@@ -16,6 +16,7 @@ import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -40,7 +41,7 @@ import com.google.gson.annotations.SerializedName;
 
 /**
  * The {@link GoWAApiClient} calls the documented REST API of a GoWA gateway
- * (text message, device status).
+ * (text message, interactive message, device status).
  *
  * @author Hakan Tandogan - Initial contribution
  */
@@ -50,6 +51,7 @@ public class GoWAApiClient {
     private static final String DEVICE_HEADER = "X-Device-Id";
     private static final String JSON = "application/json";
     private static final int TIMEOUT_SECONDS = 15;
+    static final int MAX_BUTTONS = 10;
 
     private final Logger logger = LoggerFactory.getLogger(GoWAApiClient.class);
     private final Gson gson = new Gson();
@@ -75,6 +77,23 @@ public class GoWAApiClient {
      */
     public String sendMessage(String recipient, String text) throws GoWAApiException {
         SendResponse response = post("/send/message", new GoWADto.TextMessage(recipient, text));
+        return messageId(response);
+    }
+
+    /**
+     * Sends a message with quick-reply buttons.
+     *
+     * @param buttons pairs of button id and label; at most {@value #MAX_BUTTONS}
+     * @return the id of the sent message
+     */
+    public String sendPrompt(String recipient, String text, List<GoWADto.Button> buttons) throws GoWAApiException {
+        if (buttons.isEmpty() || buttons.size() > MAX_BUTTONS) {
+            throw new GoWAApiException(Kind.REQUEST, "A prompt needs between 1 and " + MAX_BUTTONS + " buttons");
+        }
+        if (buttons.stream().anyMatch(b -> b.params().id().isBlank() || b.params().displayText().isBlank())) {
+            throw new GoWAApiException(Kind.REQUEST, "Button labels must not be blank");
+        }
+        SendResponse response = post("/send/interactive", new GoWADto.InteractiveMessage(recipient, text, buttons));
         return messageId(response);
     }
 

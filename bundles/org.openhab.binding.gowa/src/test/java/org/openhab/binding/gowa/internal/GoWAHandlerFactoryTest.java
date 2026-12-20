@@ -19,6 +19,7 @@ import static org.mockito.Mockito.mock;
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.junit.jupiter.api.Test;
 import org.openhab.binding.gowa.internal.handler.GoWAHandler;
+import org.openhab.binding.gowa.internal.webhook.GoWAWebhookServlet;
 import org.openhab.core.io.net.http.HttpClientFactory;
 import org.openhab.core.thing.Thing;
 import org.openhab.core.thing.ThingTypeUID;
@@ -33,7 +34,8 @@ import org.openhab.core.thing.binding.builder.ThingBuilder;
 @NonNullByDefault
 class GoWAHandlerFactoryTest {
 
-    private final GoWAHandlerFactory factory = new GoWAHandlerFactory(mock(HttpClientFactory.class));
+    private final GoWAHandlerFactory factory = new GoWAHandlerFactory(mock(HttpClientFactory.class),
+            new GoWAWebhookServlet());
 
     @Test
     void supportsOnlyTheGatewayThingType() {

@@ -28,4 +28,10 @@ public class GoWABindingConstants {
 
     // List of all Thing Type UIDs
     public static final ThingTypeUID THING_TYPE_GATEWAY = new ThingTypeUID(BINDING_ID, "gateway");
+
+    // List of all Channel ids
+    public static final String CHANNEL_DECISION = "decision";
+
+    /** Path under which the webhook receiver is registered; the Thing id is appended. */
+    public static final String WEBHOOK_PATH = "/gowa/webhook";
 }

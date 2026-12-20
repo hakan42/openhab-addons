@@ -6,8 +6,16 @@
 
 	<thing-type id="gateway">
 		<label>GoWA Gateway</label>
-		<description>A WhatsApp device on a GoWA gateway, used to send messages.</description>
+		<description>A WhatsApp device on a GoWA gateway, used to send messages and button prompts.</description>
 		<semantic-equipment-tag>WebService</semantic-equipment-tag>
+
+		<channels>
+			<channel id="decision" typeId="decision"/>
+		</channels>
+
+		<properties>
+			<property name="thingTypeVersion">1</property>
+		</properties>
 
 		<config-description>
 			<parameter name="baseUrl" type="text" required="true">
@@ -45,6 +53,26 @@
 				<default>3</default>
 				<advanced>true</advanced>
 			</parameter>
+			<parameter name="webhookSecret" type="text">
+				<context>password</context>
+				<label>Webhook Secret</label>
+				<description>Shared secret with which the gateway signs its webhook deliveries. Setting it turns on receiving the
+					answers to prompts; without it, nothing is received.</description>
+				<advanced>true</advanced>
+			</parameter>
+			<parameter name="promptTimeout" type="integer" unit="min" min="1" max="1440">
+				<label>Prompt Timeout</label>
+				<description>Time in minutes during which an answer to a prompt is accepted.</description>
+				<default>60</default>
+				<advanced>true</advanced>
+			</parameter>
 		</config-description>
 	</thing-type>
+
+	<channel-type id="decision" advanced="true">
+		<kind>trigger</kind>
+		<label>Decision</label>
+		<description>Triggers when the recipient taps a button of a prompt; the event is the id of the button.</description>
+	</channel-type>
+
 </thing:thing-descriptions>
