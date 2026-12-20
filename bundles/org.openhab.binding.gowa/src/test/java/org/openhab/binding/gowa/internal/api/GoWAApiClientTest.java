@@ -14,6 +14,7 @@ package org.openhab.binding.gowa.internal.api;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import java.util.Objects;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
@@ -75,6 +76,43 @@ class GoWAApiClientTest {
         assertEquals("{\"phone\":\"491701234567\",\"message\":\"Hello\"}", server().lastBody.get());
         assertEquals("Basic dXNlcjpzZWNyZXQ=", server().lastAuth.get());
         assertEquals("dev 1", server().lastDevice.get());
+    }
+
+    @Test
+    void sendPromptSendsQuickReplyButtons() throws Exception {
+        server().response = "{\"results\":{\"message_id\":\"M1\"}}";
+
+        String id = client().sendPrompt("491701234567", "Lights off?",
+                List.of(GoWADto.Button.quickReply("yes", "Yes"), GoWADto.Button.quickReply("no", "No")));
+
+        assertEquals("M1", id);
+        assertEquals("/send/interactive", server().lastPath.get());
+        assertEquals(
+                "{\"phone\":\"491701234567\",\"body\":\"Lights off?\",\"buttons\":["
+                        + "{\"name\":\"quick_reply\",\"params\":{\"display_text\":\"Yes\",\"id\":\"yes\"}},"
+                        + "{\"name\":\"quick_reply\",\"params\":{\"display_text\":\"No\",\"id\":\"no\"}}]}",
+                server().lastBody.get());
+    }
+
+    @Test
+    void sendPromptRejectsEmptyAndTooManyButtons() throws Exception {
+        GoWAApiClient client = client();
+        assertEquals(Kind.REQUEST,
+                assertThrows(GoWAApiException.class, () -> client.sendPrompt("1", "t", List.of())).getKind());
+        List<GoWADto.Button> eleven = java.util.stream.IntStream.range(0, 11)
+                .mapToObj(i -> GoWADto.Button.quickReply("id" + i, "L" + i)).toList();
+        assertEquals(Kind.REQUEST,
+                assertThrows(GoWAApiException.class, () -> client.sendPrompt("1", "t", eleven)).getKind());
+        assertNull(server().lastPath.get(), "nothing may be sent for an invalid prompt");
+    }
+
+    @Test
+    void sendPromptRejectsBlankButtonLabels() throws Exception {
+        GoWAApiClient client = client();
+        List<GoWADto.Button> blank = List.of(GoWADto.Button.quickReply("yes", " "));
+        assertEquals(Kind.REQUEST,
+                assertThrows(GoWAApiException.class, () -> client.sendPrompt("1", "t", blank)).getKind());
+        assertNull(server().lastPath.get());
     }
 
     @Test

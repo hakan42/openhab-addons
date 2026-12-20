@@ -19,6 +19,7 @@ import java.util.Set;
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
 import org.openhab.binding.gowa.internal.handler.GoWAHandler;
+import org.openhab.binding.gowa.internal.webhook.GoWAWebhookServlet;
 import org.openhab.core.io.net.http.HttpClientFactory;
 import org.openhab.core.thing.Thing;
 import org.openhab.core.thing.ThingTypeUID;
@@ -42,10 +43,13 @@ public class GoWAHandlerFactory extends BaseThingHandlerFactory {
     private static final Set<ThingTypeUID> SUPPORTED_THING_TYPES_UIDS = Set.of(THING_TYPE_GATEWAY);
 
     private final HttpClientFactory httpClientFactory;
+    private final GoWAWebhookServlet webhookServlet;
 
     @Activate
-    public GoWAHandlerFactory(@Reference HttpClientFactory httpClientFactory) {
+    public GoWAHandlerFactory(@Reference HttpClientFactory httpClientFactory,
+            @Reference GoWAWebhookServlet webhookServlet) {
         this.httpClientFactory = httpClientFactory;
+        this.webhookServlet = webhookServlet;
     }
 
     @Override
@@ -56,7 +60,7 @@ public class GoWAHandlerFactory extends BaseThingHandlerFactory {
     @Override
     protected @Nullable ThingHandler createHandler(Thing thing) {
         if (THING_TYPE_GATEWAY.equals(thing.getThingTypeUID())) {
-            return new GoWAHandler(thing, httpClientFactory.getCommonHttpClient());
+            return new GoWAHandler(thing, httpClientFactory.getCommonHttpClient(), webhookServlet);
         }
         return null;
     }

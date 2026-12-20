@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import java.util.List;
 import java.util.Objects;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
@@ -27,7 +28,10 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.openhab.binding.gowa.internal.FakeGoWAServer;
 import org.openhab.binding.gowa.internal.GoWABindingConstants;
+import org.openhab.binding.gowa.internal.WebhookSigner;
+import org.openhab.binding.gowa.internal.webhook.GoWAWebhookServlet;
 import org.openhab.core.config.core.Configuration;
+import org.openhab.core.thing.ChannelUID;
 import org.openhab.core.thing.Thing;
 import org.openhab.core.thing.ThingStatus;
 import org.openhab.core.thing.ThingStatusDetail;
@@ -47,6 +51,7 @@ class GoWAHandlerTest {
     private static final int WAIT_MS = 10_000;
     private static final String STATUS_LOGGED_IN = "{\"results\":{\"is_connected\":true,\"is_logged_in\":true}}";
 
+    private final GoWAWebhookServlet servlet = new GoWAWebhookServlet();
     private @Nullable FakeGoWAServer fake;
     private @Nullable HttpClient httpClient;
     private @Nullable GoWAHandler handler;
@@ -87,7 +92,7 @@ class GoWAHandlerTest {
     private GoWAHandler start(Configuration configuration) {
         Thing thing = ThingBuilder.create(GoWABindingConstants.THING_TYPE_GATEWAY, new ThingUID("gowa", "gateway", "t"))
                 .withConfiguration(configuration).build();
-        GoWAHandler h = new GoWAHandler(thing, Objects.requireNonNull(httpClient));
+        GoWAHandler h = new GoWAHandler(thing, Objects.requireNonNull(httpClient), servlet);
         ThingHandlerCallback cb = mock(ThingHandlerCallback.class);
         h.setCallback(cb);
         callback = cb;
@@ -224,6 +229,59 @@ class GoWAHandlerTest {
     }
 
     @Test
+    void sendPromptUsesTheLabelsAsButtonIds() {
+        server().response = STATUS_LOGGED_IN;
+        GoWAHandler h = start(validConfig());
+        awaitStatus(ThingStatus.ONLINE);
+
+        server().response = "{\"results\":{\"message_id\":\"P1\"}}";
+        assertEquals("P1", h.sendPrompt(null, "Lights off?", List.of("Yes", "No")));
+
+        assertEquals("/send/interactive", server().lastPath.get());
+        String body = Objects.requireNonNull(server().lastBody.get());
+        assertTrue(body.contains("\"params\":{\"display_text\":\"Yes\",\"id\":\"Yes\"}"), body);
+        assertTrue(body.contains("\"params\":{\"display_text\":\"No\",\"id\":\"No\"}"), body);
+    }
+
+    @Test
+    void aButtonMayHaveItsOwnId() {
+        server().response = STATUS_LOGGED_IN;
+        GoWAHandler h = start(validConfig());
+        awaitStatus(ThingStatus.ONLINE);
+
+        server().response = "{\"results\":{\"message_id\":\"P1\"}}";
+        assertEquals("P1", h.sendPrompt(null, "Lights off?", List.of("lights_off = Yes", "lights_keep=No, x=y")));
+
+        String body = Objects.requireNonNull(server().lastBody.get());
+        assertTrue(body.contains("\"display_text\":\"Yes\",\"id\":\"lights_off\""), body);
+        assertTrue(body.contains("\"display_text\":\"No, x\\u003dy\",\"id\":\"lights_keep\""), body);
+    }
+
+    @Test
+    void buttonsWithUnusableIdsAreNotSent() {
+        server().response = STATUS_LOGGED_IN;
+        GoWAHandler h = start(validConfig());
+        awaitStatus(ThingStatus.ONLINE);
+        server().lastPath.set(null);
+
+        assertNull(h.sendPrompt(null, "Q?", List.of("a=Yes", "a=No")), "the ids must differ");
+        assertNull(h.sendPrompt(null, "Q?", List.of("=Yes")), "the id must not be blank");
+        assertNull(h.sendPrompt(null, "Q?", List.of("a=")), "the label must not be blank");
+        assertNull(server().lastPath.get(), "nothing may be sent");
+    }
+
+    @Test
+    void theDecisionReportsTheButtonIdNotItsLabel() {
+        GoWAHandler h = startWithWebhook();
+        server().response = "{\"results\":{\"message_id\":\"P1\"}}";
+        assertEquals("P1", h.sendPrompt(null, "Lights off?", List.of("lights_off=Yes")));
+
+        assertEquals(200, deliver(h, WebhookSigner.answerBody("A1", RECIPIENT_JID, "P1", "lights_off")));
+
+        assertTriggered("lights_off", 1);
+    }
+
+    @Test
     void failedSendReturnsNull() {
         server().response = STATUS_LOGGED_IN;
         GoWAHandler h = start(validConfig());
@@ -232,6 +290,7 @@ class GoWAHandlerTest {
         server().status = 500;
         server().response = "{\"message\":\"you are not loggin\"}";
         assertNull(h.sendMessage(null, "Hello"));
+        assertNull(h.sendPrompt(null, "Q?", List.of()), "an empty button list is rejected");
     }
 
     @Test
@@ -249,6 +308,7 @@ class GoWAHandlerTest {
         server().status = 200;
         server().response = "{\"results\":{\"message_id\":\"M2\"}}";
         assertNull(h.sendMessage(null, "second"), "sending is paused");
+        assertNull(h.sendPrompt(null, "third", List.of("Yes")), "sending is paused");
         assertNull(server().lastPath.get(), "a paused handler must not contact the gateway");
     }
 
@@ -271,5 +331,148 @@ class GoWAHandlerTest {
         GoWAHandler h = start(validConfig());
         assertEquals(1, h.getServices().size());
         awaitStatus(ThingStatus.ONLINE);
+    }
+
+    private static final String SECRET = "test-secret";
+    private static final String RECIPIENT = "491701234567";
+    private static final String RECIPIENT_JID = RECIPIENT + "@s.whatsapp.net";
+
+    private GoWAHandler startWithWebhook() {
+        Configuration c = validConfig();
+        c.put("webhookSecret", SECRET);
+        server().response = STATUS_LOGGED_IN;
+        GoWAHandler h = start(c);
+        awaitStatus(ThingStatus.ONLINE);
+        return h;
+    }
+
+    /** Sends a prompt through the handler and returns the message id the gateway reported. */
+    private String sendPrompt(GoWAHandler h, String promptId) {
+        server().response = "{\"results\":{\"message_id\":\"" + promptId + "\"}}";
+        assertEquals(promptId, h.sendPrompt(null, "Lights off?", List.of("Yes", "No")));
+        return promptId;
+    }
+
+    private int deliver(GoWAHandler h, String body, String secret, long timestamp) {
+        byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        String ts = Long.toString(timestamp);
+        return h.receive(bytes, ts, WebhookSigner.sign(secret, ts, bytes));
+    }
+
+    private int deliver(GoWAHandler h, String body) {
+        return deliver(h, body, SECRET, java.time.Instant.now().getEpochSecond());
+    }
+
+    private void assertTriggered(String event, int times) {
+        verify(callback(), times(times)).channelTriggered(any(), eq(new ChannelUID("gowa:gateway:t:decision")),
+                eq(event));
+    }
+
+    private void assertNothingTriggered() {
+        verify(callback(), never()).channelTriggered(any(), any(), any());
+    }
+
+    @Test
+    void anAnswerFromTheRecipientTriggersTheDecision() {
+        GoWAHandler h = startWithWebhook();
+        String promptId = sendPrompt(h, "P1");
+
+        assertEquals(200, deliver(h, WebhookSigner.answerBody("A1", RECIPIENT_JID, promptId, "Yes")));
+
+        assertTriggered("Yes", 1);
+    }
+
+    @Test
+    void aPromptIsAnsweredOnlyOnce() {
+        GoWAHandler h = startWithWebhook();
+        String promptId = sendPrompt(h, "P1");
+        String body = WebhookSigner.answerBody("A1", RECIPIENT_JID, promptId, "Yes");
+
+        assertEquals(200, deliver(h, body));
+        assertEquals(200, deliver(h, body), "a redelivery is acknowledged");
+        assertEquals(200, deliver(h, WebhookSigner.answerBody("A2", RECIPIENT_JID, promptId, "No")));
+
+        assertTriggered("Yes", 1);
+        verify(callback(), times(1)).channelTriggered(any(), any(), any());
+    }
+
+    @Test
+    void anAnswerFromSomeoneElseIsIgnored() {
+        GoWAHandler h = startWithWebhook();
+        String promptId = sendPrompt(h, "P1");
+
+        assertEquals(200, deliver(h, WebhookSigner.answerBody("A1", "491709999999@s.whatsapp.net", promptId, "Yes")));
+
+        assertNothingTriggered();
+    }
+
+    @Test
+    void anAnswerToAnUnknownPromptOrButtonIsIgnored() {
+        GoWAHandler h = startWithWebhook();
+        String promptId = sendPrompt(h, "P1");
+
+        assertEquals(200, deliver(h, WebhookSigner.answerBody("A1", RECIPIENT_JID, "unknown", "Yes")));
+        assertEquals(200, deliver(h, WebhookSigner.answerBody("A2", RECIPIENT_JID, promptId, "Maybe")));
+
+        assertNothingTriggered();
+    }
+
+    @Test
+    void aTextMessagePromptIsNotAnswerable() {
+        GoWAHandler h = startWithWebhook();
+        server().response = "{\"results\":{\"message_id\":\"T1\"}}";
+        assertEquals("T1", h.sendMessage(null, "Just a note"));
+
+        assertEquals(200, deliver(h, WebhookSigner.answerBody("A1", RECIPIENT_JID, "T1", "Yes")));
+
+        assertNothingTriggered();
+    }
+
+    @Test
+    void deliveriesWithABadSignatureAreRefused() {
+        GoWAHandler h = startWithWebhook();
+        String promptId = sendPrompt(h, "P1");
+        String body = WebhookSigner.answerBody("A1", RECIPIENT_JID, promptId, "Yes");
+        long now = java.time.Instant.now().getEpochSecond();
+
+        assertEquals(401, deliver(h, body, "wrong-secret", now));
+        assertEquals(401, deliver(h, body, SECRET, now - 3600), "an old delivery is a replay");
+        assertEquals(401, h.receive(body.getBytes(java.nio.charset.StandardCharsets.UTF_8), null, null));
+        assertNothingTriggered();
+
+        assertEquals(200, deliver(h, body), "the prompt is still open for a genuine answer");
+        assertTriggered("Yes", 1);
+    }
+
+    @Test
+    void malformedBodiesAreRefusedAndReceiptsAcknowledged() {
+        GoWAHandler h = startWithWebhook();
+
+        assertEquals(400, deliver(h, "not json"));
+        assertEquals(200, deliver(h, "{\"event\":\"message.ack\",\"payload\":{\"ids\":[\"P1\"]}}"));
+        assertNothingTriggered();
+    }
+
+    @Test
+    void withoutASecretNothingIsReceived() {
+        server().response = STATUS_LOGGED_IN;
+        GoWAHandler h = start(validConfig());
+        awaitStatus(ThingStatus.ONLINE);
+        sendPrompt(h, "P1");
+
+        assertEquals(404, deliver(h, WebhookSigner.answerBody("A1", RECIPIENT_JID, "P1", "Yes")));
+        assertNothingTriggered();
+    }
+
+    @Test
+    void theHandlerOnlyReceivesWhileItIsInitialised() throws Exception {
+        GoWAHandler h = startWithWebhook();
+        String body = WebhookSigner.answerBody("A1", RECIPIENT_JID, "P1", "Yes");
+        byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        String ts = Long.toString(java.time.Instant.now().getEpochSecond());
+
+        h.dispose();
+
+        assertEquals(404, h.receive(bytes, ts, WebhookSigner.sign(SECRET, ts, bytes)));
     }
 }

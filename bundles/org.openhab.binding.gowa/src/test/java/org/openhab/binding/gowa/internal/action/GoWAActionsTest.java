@@ -34,6 +34,7 @@ class GoWAActionsTest {
         assertNull(actions.getThingHandler());
         assertNull(actions.sendMessage("491701234567", "Hello"));
         assertNull(actions.sendMessage("Hello"));
+        assertNull(actions.sendPrompt("491701234567", "Question?", "Yes", "No"));
     }
 
     @Test

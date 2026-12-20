@@ -5,7 +5,7 @@
 
 	<type>binding</type>
 	<name>GoWA Binding</name>
-	<description>Sends WhatsApp messages through a self-hosted GoWA gateway.</description>
+	<description>Sends WhatsApp messages and button prompts through a self-hosted GoWA gateway.</description>
 	<connection>local</connection>
 
 </addon:addon>
