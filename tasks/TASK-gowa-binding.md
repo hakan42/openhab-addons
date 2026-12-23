@@ -173,6 +173,6 @@ Installation-specific details (hosts, accounts, deployment, webhook set-up) are 
 - Marketplace (2026-12-23): thread 171444 moved to Marketplace > Bundles and
   tagged `published`; install from MainUI, gateway ONLINE and a delivered test
   message verified on a throwaway openHAB 5.3.0 (container
-  `openhab-gowa-test`, holds a copy of the gateway credentials; remove it when
-  the user is done with it). New betas: change the jar link and changelog in
+  `openhab-gowa-test`, removed afterwards).
+  New betas: change the jar link and changelog in
   the first post.
