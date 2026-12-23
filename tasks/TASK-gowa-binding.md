@@ -167,3 +167,6 @@ Installation-specific details (hosts, accounts, deployment, webhook set-up) are 
   upstream main, build and test, check static analysis.
 - DECISION (user, 2026-12-23): open the stage 1 pull request some time in
   January 2027, not before; collect forum feedback until then.
+- Before the PR: replace the example number `491701234567` (a real mobile
+  number shape) with `491231234567`, as the user did in the forum posts, in the
+  README (and the tests, for consistency). The same in the stage 2 branch.
