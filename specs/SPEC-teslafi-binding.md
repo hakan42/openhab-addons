@@ -6,10 +6,7 @@ channels, polling, status meanings, limits) is the `README.md` of its bundle
 (decided 2026-12-23, user): the public documentation is built from it, and
 this specification does not repeat it. This file holds the design: the
 mapping from TeslaFi fields to channels, observed behaviour, staging, failure
-behaviour, tests and risks. The conf side (`openhab-conf-teslafi`,
-`specs/SPEC-teslafi.md`) states only its own choices and the installation.
-Keeping them in step: when the README changes a parameter, channel, status
-or limit, this session messages the conf session, naming the commit. Everything
+behaviour, tests and risks. Everything
 here is generic: no VIN, no place names, no positions (the recordings contain
 them and stay private).
 
@@ -25,11 +22,11 @@ Why TeslaFi and not the Tesla binding: the Tesla binding speaks the Owner API
 170202); a Fleet API route needs a developer app, a public key and billing.
 TeslaFi already holds the user's Tesla login and offers a token-based read
 API, so the binding needs only that token. Audience: anybody with a TeslaFi
-account; it must work without knowledge of the author's installation.
+account; it must work without knowledge of any particular installation.
 
 ## TeslaFi API (as far as known)
 Read from third-party code and checked against a real account from
-2026-11-21 on (conf spec, "The TeslaFi API", "Verification status").
+2026-11-21 on.
 TeslaFi's own description is behind its login; the API is not documented
 publicly, so a field rename can break the binding (see "Risks").
 - `GET https://www.teslafi.com/feed.php?command=lastGood`, token as
@@ -46,7 +43,7 @@ publicly, so a field rename can break the binding (see "Risks").
   field is the car's local time without a zone (compare only with care).
 - One car per TeslaFi account (TeslaFi's "Multiple Vehicles" article: a separate account, hence a separate token, for each vehicle).
 - Whether a plain read counts against TeslaFi's monthly figures is open
-  (conf task, "Quota").
+  (see "Open").
 
 ## Data model: aligned with the Teslascope binding
 Decided 2026-12-22 (user): the thing structure, parameter names, channel ids,
@@ -283,7 +280,7 @@ through.
   (based on `upstream/main`). Stage 1 must stand alone and be useful. Its
   README, code comments, i18n files and commit messages never mention stage 2,
   commands or "future" work (grep them before opening the PR). It is built,
-  hand-copied into the user's `addons/` directory and used while the PR waits
+  used while the PR waits
   for acceptance.
 - **Stage 2: active commands.** Branch `teslafi-binding-stage-2-wip`, stage 1
   plus its own commits; rebased onto stage 1 after any change there. No PR
@@ -316,7 +313,7 @@ pages) and must be checked before any code is written.
   climate) and keep the command's channel at its commanded value until then.
 - **Safety.** Locks, trunks and charging act on a real car: rate-limit
   commands per channel, never repeat on failure, log every command at INFO
-  without the token. The conf side decides which rules may send what.
+  without the token. Which rules may send what is decided in the installation.
 - **Open.** Actions (`@RuleAction`) instead of or besides writable channels;
   whether a command should speed the poll up for a while (probably yes, via the
   same cooldown); whether stage 2 needs a bridge after all (no: still one
