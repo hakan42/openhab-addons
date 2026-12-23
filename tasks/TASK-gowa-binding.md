@@ -139,3 +139,14 @@ Installation-specific details (hosts, accounts, deployment, webhook set-up) are 
   after any stage-1 change.
 - PR only after the release is cut; disclose AI assistance in the PR text;
   never mention stage 2 in it.
+
+## Release cut, rebase on 5.4 (2026-12-23)
+- Upstream tagged 5.3.0 on 2026-12-22; main is now 5.4.0-SNAPSHOT. The PR can be
+  prepared now (still only with the user's go-ahead).
+- Bundle pom parent version corrected 5.3.0-SNAPSHOT -> 5.4.0-SNAPSHOT (the
+  skeleton had taken the version of the main branch at that time). Both stage
+  branches rebased on upstream main `e262cc245a` and force-pushed; stage 1: 34
+  tests, stage 2: 78 tests, builds green.
+- A jar built from main is 5.4.0-SNAPSHOT; the running prod instance is 5.3.0.M6
+  or newer 5.3.x, so test jars for prod may need a build against the 5.3.x
+  branch. Check before installing.
