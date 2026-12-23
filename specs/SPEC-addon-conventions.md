@@ -14,6 +14,7 @@ Status: draft, written 2026-12-23. Not final until the user has approved it.
 - One add-on, one line of work: `<name>-binding-stage-<n>` for a stage that is ready for review, `<name>-binding-stage-<n>-wip` while it is not.
 - Stage n+1 is based on stage n; after any change to stage n, rebase the later stages with `git rebase --onto <stage n> <old tip of stage n> <stage n+1>`.
 - Everything is rebased on the current upstream main head, never merged; branches are force-pushed with `--force-with-lease` to the fork only.
+- "Update branch" means: push the add-on branches to the fork and also sync and push `fork-conventions`, so all sessions see the same conventions and task files.
 - A pull request branch contains exactly one signed-off commit, `[<name>] Initial contribution` for a new add-on; later stages are separate PRs opened only after the previous one is accepted.
 - While upstream is in release-candidate mode, nothing is submitted; the branch is prepared and kept rebased.
 - The first PR never mentions later stages.
