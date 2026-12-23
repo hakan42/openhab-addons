@@ -158,3 +158,6 @@ Installation-specific details (hosts, accounts, deployment, webhook set-up) are 
 - Draft release `gowa-1.0.0-beta.1` on the fork: the user has Jenkins build the
   jar; then check the gateway, replace the jar in the draft, retarget it to the
   new commit and publish on the user's confirmation.
+- Published 2026-12-23: release `gowa-1.0.0-beta.1` (pre-release) on the fork,
+  Jenkins-built jar from `3158abf2fd`, running in prod. Forum post: the user
+  posts it; its thread link goes into the PR text.
