@@ -1,0 +1,141 @@
+# GoWA binding for openHAB (upstream-style bundle)
+
+Context: `specs/SPEC-gowa-binding.md`. Gateway side and open items live in
+the gateway's own repository (task file for the add-on, owned by the
+devops-gowa session; path in `local/`).
+
+## Setup (done 2026-12-20)
+- [x] Fork `hakan42/openhab-addons` cloned here, `upstream` remote added,
+      fork `main` fast-forwarded to upstream and pushed.
+- [x] Branch `gowa-binding` created; task/spec/local files git-excluded.
+- [x] Documentation repos: not needed. Add-on docs are the bundle `README.md`
+      and the docs site fetches them; `openhab-docs`/`openhab-core` clones
+      are optional (only for previewing the site or reading core sources).
+
+## Findings (2026-12-20)
+
+AI guidance in this project: no formal policy in the repo. Upstream
+`AGENTS.md` (read it per area before editing; it is the agents' rulebook,
+Java 21, `create_openhab_binding_skeleton` for new bindings, no edits to
+locale `*_xx.properties`, `CODEOWNERS` sorted entry) and the PR template
+(sign-off, README updated, static analysis). Community consensus (forum
+threads "What to do with my AI-generated bindings?" and "AI generated bug
+reports"): disclose AI use honestly in the PR/forum text, never in
+`@author` tags (real human name only; AI-assisted reviews flag AI references
+there), review the code yourself, check against the Review Checklist wiki
+page and expect many maintainer rounds. No openHAB-wide policy exists yet.
+So: commits signed off by the user, `@author Hakan Tandogan`, disclosure
+sentence in the PR description, no tool attribution in commits.
+
+Pushbullet (user's binding, `CODEOWNERS` lists @hakan42): healthy. No open
+issues or PRs; last functional changes were other people's maintenance
+(Jakarta/Jetty 12 migration #20800, thing-state consistency #21904,
+2026-11). Nothing to do except noting the Jetty 12 migration tracking issue
+#22443 (open, concerns all bindings).
+
+Similar bindings studied:
+- Plivo/Twilio (new, SMS + WhatsApp): Bridge `account` + Thing `phone`,
+  `*ApiClient` on the shared Jetty `HttpClient` from `HttpClientFactory`,
+  JSON bodies, `*SignatureValidator`, `*CallbackServlet` registered through
+  `@HttpWhiteboardServletPattern` (jakarta servlet, async), trigger +
+  state channels (`*-received`, `last-message-*`), `*Actions`. Closest
+  template for the inbound path.
+- Telegram: closest to the prompt flow. `sendTelegramQuery(message,
+  replyId, buttons...)`, a `replyId` state channel, `callbackEvent` trigger
+  channel, `sendTelegramAnswer(replyId, text)` to resolve the question.
+- Pushover/Pushbullet: minimal send-only pattern (one Thing, actions only).
+
+## Decisions
+
+- Phase 1 (outbound only): Bridge `gateway` (URL, user, password, device id)
+  plus actions `sendMessage(recipient, text)` and `sendPrompt(recipient,
+  text, buttons...)` returning the message id, and device status as bridge
+  status. Phase 2 (inbound): signed webhook servlet, prompt matching,
+  `decision` trigger channel. Phase 1 must stand alone and be useful (send
+  only) so the inbound complexity does not block a first PR.
+- Thing model is deliberately small; revisit a Thing per recipient only if
+  channels need it.
+
+## Steps
+- [x] Orient on similar bindings and AI/contribution guidance.
+- [x] Read the add-on development guide, coding guidelines and the Review Checklist wiki (checklist items to re-verify before the PR: README sections, labels < 25 chars, semantic tags, i18n for status texts, dispose cleanup, REFRESH handling once channels exist).
+- [x] Scaffold with `create_openhab_binding_skeleton` as
+      `org.openhab.binding.gowa` (check the script's name collisions;
+      binding id `gowa`); add to `bom/`, `CODEOWNERS`, `bundles/pom.xml`.
+- [x] Phase 1 first cut (commit b69b5771aa on `gowa-binding`, pushed to the
+      fork): single Thing `gateway` (not a Bridge: no child things yet),
+      `GoWAApiClient` (send text, send quick-reply prompt, device status),
+      handler polling the status, actions `sendMessage`/`sendPrompt`
+      returning the message id, README, 9 client tests against a local HTTP
+      server. Build clean with Java 21 (`mvn clean install`, spotless applied).
+- [x] Handler tests added (22 tests total, stable over repeated runs). Unit tests are
+      expected (CONTRIBUTING, AGENTS.md). Note: in the 5.3 status API
+      `CONFIGURATION_PENDING` maps to ONLINE; use `AUTHORIZATION_PENDING`
+      for an unpaired device.
+- [x] Send rate limit (`minSendInterval`, default 3 s, serialised sends) and
+      pause after HTTP 429 per `Retry-After`; 31 tests green.
+- [ ] Phase 1 remaining: check i18n file against `mvn i18n:generate-default-translations`,
+      optional `Idempotency-Key` header, self-signed HTTPS option?, real test
+      against a gateway (needs devops-gowa: URL, credentials, test device).
+- [ ] Phase 2: webhook servlet, signature check, prompt store with expiry
+      and dedupe, trigger channel, tests, README "Securing the connection".
+- [ ] Test on `openhab-dev` once the gateway side hands over URL,
+      credentials and a test device (not yet arranged; ask devops-gowa).
+- [ ] Upstream: issue/forum thread first (CONTRIBUTING asks to discuss new
+      features), then PR `[gowa] Initial contribution` only with the
+      user's go-ahead.
+
+## Gateway status
+Installation-specific details (hosts, accounts, deployment, webhook set-up) are in
+`local/gowa-installation-notes.md`, which is never pushed. Generic facts only here:
+- Tested with GoWA v10.8.0; the binding only uses `GET /devices/{id}/status`, `POST /send/message`.
+- Webhook set-up for the optional answers mode is done per device on the gateway; the secret is chosen by the user and never recorded in files.
+
+## Branches and staging (2026-12-20, user decision)
+- Stage 1 = everything except receiving answers (send text, send prompt,
+  status, rate limit). Branch `stage-1-wip` (same commit as `gowa-binding`,
+  which is now obsolete and can be deleted). To be squashed into one commit
+  `[gowa] Initial contribution` for the PR, opened only after the current
+  openHAB release is cut (release-candidate phase now). The first PR must not
+  mention stage 2: grep README, comments, i18n, commit messages before opening.
+  The disclosure of AI assistance belongs into the PR text, not the README.
+- Stage 2 = receiving answers (webhook servlet, signature check, prompt store,
+  `decision` + `decisionMessageId` channels, `webhookSecret`, `promptTimeout`).
+  Branch `stage-2`, based on `stage-1-wip`; rebase it after any stage-1 change.
+  Implemented and tested (77 tests); not live-tested; PR only after stage 1 is
+  accepted. Tell openhab-conf-main when stage 2 becomes real (new params).
+- Stage 1 review items done: checklist walk-through, i18n generator output
+  identical, spotless check clean, no static-analysis findings, markdown lint ok.
+  `mvn javadoc:javadoc` fails in this environment on a BOM pom in its classpath
+  (tooling), not checked.
+- Open question for the user: `sendPrompt` is in stage 1 but is only useful
+  with answers (stage 2). Keep it in stage 1 (outbound feature) or move it?
+
+## State after squash (2026-12-20, user: "move sendPrompt to stage 2", "squash and force push")
+- `stage-1-wip` = one commit `648d2c874a [gowa] Initial contribution` on top of
+  upstream main `c4b5f93e5c` (rebase onto the then-current upstream main before
+  the PR). Stage 1 contains: gateway Thing, status polling, rate limit,
+  `sendMessage` action only. 33 tests, build/spotless/i18n/markdown clean.
+  `sendPrompt` and everything about answers were moved out.
+- `stage-2` = `stage-1-wip` + one commit `baf92bb30d` (sendPrompt, webhook
+  servlet, signature check, prompt store, decision channels, README section);
+  tree identical to the earlier tested 77-test state. Both branches were
+  force-pushed (with lease) to the fork. `gowa-binding` is obsolete (old
+  history), delete when convenient.
+- Prod still runs the earlier jar (with sendPrompt, stage-1 style). No PR yet:
+  wait for the release; PR text must disclose AI assistance and must not
+  mention stage 2.
+- The user asked to compact the context: only the user can run `/compact`.
+
+## Branch names and rebase (2026-12-20)
+- Renamed: `gowa-binding-stage-1` (one commit `[gowa] Initial contribution`,
+  sendMessage only) and `gowa-binding-stage-2-wip` (stage 1 + one commit with
+  sendPrompt, webhook, decision channels). Old `gowa-binding`, `stage-1-wip`,
+  `stage-2` deleted locally and on the fork.
+- Both rebased onto upstream/main `0b7d6df43f` and force-pushed (with lease).
+  Not rebuilt after the rebase: run `mvn spotless:apply && mvn clean install`
+  in the bundle before the PR. Rebase the stage-2 branch with
+  `git rebase --onto gowa-binding-stage-1 <old stage-1 tip> gowa-binding-stage-2-wip`
+  after any stage-1 change.
+- PR only after the release is cut; disclose AI assistance in the PR text;
+  never mention stage 2 in it.
