@@ -165,3 +165,5 @@ Installation-specific details (hosts, accounts, deployment, webhook set-up) are 
   https://community.openhab.org/t/gowa-new-binding-to-send-whatsapp-messages-through-a-self-hosted-gowa-gateway/171444
   PR text drafted in `local/pr-draft.md`; not opened. Before opening: rebase on
   upstream main, build and test, check static analysis.
+- DECISION (user, 2026-12-23): open the stage 1 pull request some time in
+  January 2027, not before; collect forum feedback until then.
