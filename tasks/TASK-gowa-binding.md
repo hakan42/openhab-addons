@@ -170,3 +170,9 @@ Installation-specific details (hosts, accounts, deployment, webhook set-up) are 
 - Before the PR: replace the example number `491701234567` (a real mobile
   number shape) with `491231234567`, as the user did in the forum posts, in the
   README (and the tests, for consistency). The same in the stage 2 branch.
+- Marketplace (2026-12-23): thread 171444 moved to Marketplace > Bundles and
+  tagged `published`; install from MainUI, gateway ONLINE and a delivered test
+  message verified on a throwaway openHAB 5.3.0 (container
+  `openhab-gowa-test`, holds a copy of the gateway credentials; remove it when
+  the user is done with it). New betas: change the jar link and changelog in
+  the first post.
