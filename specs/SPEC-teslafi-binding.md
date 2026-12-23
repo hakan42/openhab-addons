@@ -6,7 +6,8 @@ channels, polling, status meanings, limits) is the `README.md` of its bundle
 (decided 2026-12-23, user): the public documentation is built from it, and
 this specification does not repeat it. This file holds the design: the
 mapping from TeslaFi fields to channels, observed behaviour, staging, failure
-behaviour, tests and risks. Everything
+behaviour, tests and risks. When the README changes, the owners of the
+matching configuration are told (conventions, "Live testing"). Everything
 here is generic: no VIN, no place names, no positions (the recordings contain
 them and stay private).
 
