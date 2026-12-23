@@ -40,6 +40,7 @@ Status: draft, written 2026-12-23. Not final until the user has approved it.
 
 ## Live testing
 
+- Never state which version the running instance has from memory or old notes: check the live container first (`docker ps` for the image tag, and the runtime's own version file) and say what was checked.
 - Test against the user's own account only, low volume, read-only where possible; anything that sends or changes state on a live system needs the user's go-ahead for that test.
 - Peer sessions that own the matching configuration are told when parameters, channels or actions change.
 
