@@ -147,6 +147,7 @@ Installation-specific details (hosts, accounts, deployment, webhook set-up) are 
   skeleton had taken the version of the main branch at that time). Both stage
   branches rebased on upstream main `e262cc245a` and force-pushed; stage 1: 34
   tests, stage 2: 78 tests, builds green.
-- A jar built from main is 5.4.0-SNAPSHOT; the running prod instance is 5.3.0.M6
-  or newer 5.3.x, so test jars for prod may need a build against the 5.3.x
-  branch. Check before installing.
+- A jar built from main is 5.4.0-SNAPSHOT; the running prod instance is the 5.3.0
+  release (container image tag `5.3.0-local`, checked 2026-12-23; the earlier
+  note "5.3.0.M6" was stale). Whether a 5.4.0-SNAPSHOT jar loads there is
+  untested; if not, build a test jar against the 5.3.x branch.
