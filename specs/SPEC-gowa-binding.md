@@ -42,6 +42,9 @@ Phase 1 outbound only (send text, send prompt, device status as bridge
 status). Phase 2 inbound (webhook, decision trigger). Phase 2 is split off
 so it cannot block the first PR.
 
+## Configuration owners
+When the README changes, the owners of the matching configuration are told (conventions, "Live testing").
+
 ## Open
 - Thing model: phase 1 uses a single Thing `gateway` (no Bridge). Revisit
   (Bridge + Thing per recipient) only if phase 2 channels need it.
