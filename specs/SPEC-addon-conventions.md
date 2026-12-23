@@ -45,7 +45,7 @@ Status: draft, written 2026-12-23. Not final until the user has approved it.
 - The machine backup covers, per clone, exactly these directories: the add-on's bundle directory without `target/`, `local/`, `specs/` and `tasks/`. `local/` is never pushed, so the backup is its only copy.
 - `.sdkmanrc` is not backed up; recreate it by hand. `tasks/` and `specs/` are still copied into `fork-conventions`, committed and pushed, as the shared copy.
 - The worktree of `fork-conventions` is covered by the normal source backup; its history is on the fork.
-- A new clone or a new bundle directory needs its own backup entry, including the exclusion of `target/`; arrange it with whoever maintains the backup (details in the clone's `local/AGENTS.md`).
+- Every new add-on (a new add-on clone, or a new bundle directory in an existing clone) MUST be announced to whoever maintains the backup before its first real work, so the backup entries get added; do not assume any of it is backed up until then. Tell them the clone path, the bundle directory name, and whether it has `local/`, `specs/` and `tasks/` (contact details in the clone's `local/AGENTS.md`).
 - Restore: clone the fork again (a partial clone, `--filter=blob:none`, is enough), add the `upstream` remote, unpack the backup over the clone. Then recreate by hand what is not backed up: `.sdkmanrc`, the pre-push hook, the `no_push` push URL of `upstream`, and the entries `/tasks/`, `/specs/`, `/local/` and `/.sdkmanrc` in `.git/info/exclude`.
 
 ## Live testing
