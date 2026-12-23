@@ -38,6 +38,15 @@ Status: draft, written 2026-12-23. Not final until the user has approved it.
 - In a working clone the files sit in `tasks/` and `specs/`; they are committed only on `fork-conventions` and never on an add-on branch.
 - Credentials and phone numbers are never written to any file in the clone; they stay in the secrets location named in the local `AGENTS.md`.
 
+## Backup and restore
+
+- Do not rely on a machine backup of a whole clone; most of it is upstream sources and build output.
+- The safety net for tracked work is the fork: commit and push it. This includes the files an add-on changes outside its bundle directory (CODEOWNERS, the bom and bundles pom entries) and every branch; uncommitted edits outside the bundle directory are not backed up.
+- The machine backup must cover, per clone: the add-on's bundle directory without `target/`, and the git-excluded `local/`, `tasks/`, `specs/` and `.sdkmanrc`. `local/` is never pushed, so the backup is its only copy.
+- The worktree of `fork-conventions` is covered by the normal source backup; its history is on the fork.
+- A new clone or a new bundle directory needs its own backup entry, including the exclusion of `target/`; arrange it with whoever maintains the backup (details in the clone's `local/AGENTS.md`).
+- Restore: clone the fork again (a partial clone, `--filter=blob:none`, is enough), add the `upstream` remote, unpack the backup over the clone, then set up the safeguard again (`no_push`, pre-push hook) and list `tasks/`, `specs/`, `local/` and `.sdkmanrc` in `.git/info/exclude`.
+
 ## Live testing
 
 - Never state which version the running instance has from memory or old notes: check the live container first (`docker ps` for the image tag, and the runtime's own version file) and say what was checked.
