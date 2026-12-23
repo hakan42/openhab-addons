@@ -161,3 +161,7 @@ Installation-specific details (hosts, accounts, deployment, webhook set-up) are 
 - Published 2026-12-23: release `gowa-1.0.0-beta.1` (pre-release) on the fork,
   Jenkins-built jar from `3158abf2fd`, running in prod. Forum post: the user
   posts it; its thread link goes into the PR text.
+- Forum thread (posted by the user 2026-12-23):
+  https://community.openhab.org/t/gowa-new-binding-to-send-whatsapp-messages-through-a-self-hosted-gowa-gateway/171444
+  PR text drafted in `local/pr-draft.md`; not opened. Before opening: rebase on
+  upstream main, build and test, check static analysis.
