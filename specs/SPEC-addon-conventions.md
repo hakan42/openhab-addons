@@ -42,11 +42,11 @@ Status: draft, written 2026-12-23. Not final until the user has approved it.
 
 - Do not rely on a machine backup of a whole clone; most of it is upstream sources and build output.
 - The safety net for tracked work is the fork: commit and push it. This includes the files an add-on changes outside its bundle directory (CODEOWNERS, the bom and bundles pom entries) and every branch; uncommitted edits outside the bundle directory are not backed up.
-- The machine backup covers, per clone: the add-on's bundle directory without `target/`, and the git-excluded `local/`. `local/` is never pushed, so the backup is its only copy.
-- `tasks/` and `specs/` of a clone are not backed up: they are safe only once copied into `fork-conventions`, committed and pushed.
+- The machine backup covers, per clone, exactly these directories: the add-on's bundle directory without `target/`, `local/`, `specs/` and `tasks/`. `local/` is never pushed, so the backup is its only copy.
+- `.sdkmanrc` is not backed up; recreate it by hand. `tasks/` and `specs/` are still copied into `fork-conventions`, committed and pushed, as the shared copy.
 - The worktree of `fork-conventions` is covered by the normal source backup; its history is on the fork.
 - A new clone or a new bundle directory needs its own backup entry, including the exclusion of `target/`; arrange it with whoever maintains the backup (details in the clone's `local/AGENTS.md`).
-- Restore: clone the fork again (a partial clone, `--filter=blob:none`, is enough), add the `upstream` remote, unpack the backup over the clone, and copy `tasks/` and `specs/` back from `fork-conventions`. Then recreate by hand what is not backed up: `.sdkmanrc`, the pre-push hook, the `no_push` push URL of `upstream`, and the entries `/tasks/`, `/specs/`, `/local/` and `/.sdkmanrc` in `.git/info/exclude`.
+- Restore: clone the fork again (a partial clone, `--filter=blob:none`, is enough), add the `upstream` remote, unpack the backup over the clone. Then recreate by hand what is not backed up: `.sdkmanrc`, the pre-push hook, the `no_push` push URL of `upstream`, and the entries `/tasks/`, `/specs/`, `/local/` and `/.sdkmanrc` in `.git/info/exclude`.
 
 ## Live testing
 
