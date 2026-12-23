@@ -152,9 +152,9 @@ Installation-specific details (hosts, accounts, deployment, webhook set-up) are 
   note "5.3.0.M6" was stale). Whether a 5.4.0-SNAPSHOT jar loads there is
   untested; if not, build a test jar against the 5.3.x branch.
 
-## Before the stage 1 pull request (2026-12-23)
-- Softened the `device-not-logged-in` status text in `gowa.properties`: GoWA
-  reports not logged in for a short time after its own restart (seen: OFFLINE
-  for one status poll, then ONLINE on its own). The change is uncommitted and
-  not built (user: do not rebuild yet). Before the PR: build, fold it into the
-  stage 1 commit, push, rebase stage 2.
+## Status text and beta release (2026-12-23)
+- Softened `device-not-logged-in` text folded into the stage 1 commit
+  (`3158abf2fd`), pushed; stage 2 rebased. Not built locally.
+- Draft release `gowa-1.0.0-beta.1` on the fork: the user has Jenkins build the
+  jar; then check the gateway, replace the jar in the draft, retarget it to the
+  new commit and publish on the user's confirmation.
