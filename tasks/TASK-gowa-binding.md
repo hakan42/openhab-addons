@@ -208,3 +208,18 @@ button stays active (the prompt store accepts only the first answer). Second
 test with another person's iPhone: the messages arrived and a quoted `Yes` came
 back from the button prompt; the poll had no vote yet. Recommendation: stay with buttons, no poll support for now. What
 the gateway delivers to a webhook for the tap is not yet verified.
+
+## Stage 2 changes (2026-12-24, `291af81641`, amended and pushed)
+
+- One way to receive answers (user agreed): buttons are written `id=Label`
+  (plain label = id), the `decision` trigger reports the id.
+  `decisionMessageId` removed.
+- Rejected taps are logged (`INFO` for wrong sender, incl. unresolved LID, or
+  unoffered button; `DEBUG` for no open prompt).
+- Thing type update instruction adds `decision` to Things created by stage 1.
+- 80 tests, build and static analysis clean; markdownlint not run (no Node).
+- Documentation examples (user: keep them in mind): README has DSL examples,
+  not yet run against a live openHAB. For publishing stage 2, also prepare a
+  Python Scripting example for the forum, and test it first.
+- Still open: live round trip with a webhook on a throwaway openHAB (also the
+  DSL and Python varargs calls and the Thing update).
