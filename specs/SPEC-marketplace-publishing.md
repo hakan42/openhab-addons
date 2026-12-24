@@ -10,7 +10,8 @@ posts and edits the forum text; sessions draft it in `local/`.
 
 - GitHub pre-release on the fork, tag `<binding>-<major.minor.patch>-beta.<N>`
   on the commit the jar was built from.
-- One asset: `org.openhab.binding.<binding>-<version>.jar`.
+- One asset: `org.openhab.binding.<binding>-<version>.jar`. openHAB derives the
+  add-on id from this file name.
 - A fix gets a new release. A published asset is never replaced.
 - Release notes: what it does, tested openHAB and device or service versions.
 
@@ -20,14 +21,21 @@ One thread per binding, in the marketplace's Bundles category. Questions and
 feedback are replies in it.
 
 - Title: `<Name> Binding [5.3.0.0;6.0.0.0)`, with the range of openHAB versions
-  the jar works on, after a space.
+  the jar works on, after a space. Write both ends in full, as in the example.
 - Tags: `binding` (type), `beta` (maturity), `published` (listed in openHAB).
 - First post: what it does, requirements, warnings, setup, README link,
   changelog, the download link ending in `.jar`, and a note on AI assistance.
-  openHAB reads the download link from the first post only.
+  openHAB reads the download link from the first post only, so the post holds
+  exactly one link ending in `.jar` or `.kar`: of several, the last one wins.
 - Second post: list of releases. Further posts: examples.
 - Icon: the first image in the first post. Use a logo only with its owner's
   permission, and credit it.
+
+## Forum rules
+
+From <https://community.openhab.org/t/123408>: source available under an OSI
+license (link it at the release tag), no telemetry, no competition with an
+official add-on.
 
 ## Check after publishing
 
