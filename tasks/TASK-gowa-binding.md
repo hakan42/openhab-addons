@@ -223,3 +223,16 @@ the gateway delivers to a webhook for the tap is not yet verified.
   Python Scripting example for the forum, and test it first.
 - Still open: live round trip with a webhook on a throwaway openHAB (also the
   DSL and Python varargs calls and the Thing update).
+
+## Stage 2 live round trip (2026-12-24, `ac917d31a6`): passed
+
+Throwaway openHAB 5.3.0, Android phone, device webhook set for the test and
+removed afterwards (none before, no global webhook).
+
+- Upgrading a stage 1 Thing added `decision` (version 0 to 1).
+- Taps arrived on the first delivery attempt and triggered the button ids; a
+  second tap on an answered question triggered nothing.
+- DSL `sendPrompt` with `id=Label` varargs works. `receivedEvent` is a plain
+  String there; the README example was fixed and then verified.
+- Not tested: Python Scripting `sendPrompt`, an iPhone round trip, an
+  unresolved LID sender.
