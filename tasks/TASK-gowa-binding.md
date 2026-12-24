@@ -209,6 +209,10 @@ test with another person's iPhone: the messages arrived and a quoted `Yes` came
 back from the button prompt; the poll had no vote yet. Recommendation: stay with buttons, no poll support for now. What
 the gateway delivers to a webhook for the tap is not yet verified.
 
+Confirmed later that day by the iPhone owner: they tapped the `Yes` button
+(no poll vote). README now says buttons are tested on Android and iPhone. Still
+not covered on iPhone: the webhook delivery and the binding's handling of it.
+
 ## Stage 2 changes (2026-12-24, `291af81641`, amended and pushed)
 
 - One way to receive answers (user agreed): buttons are written `id=Label`
