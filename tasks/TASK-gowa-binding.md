@@ -176,3 +176,7 @@ Installation-specific details (hosts, accounts, deployment, webhook set-up) are 
   `openhab-gowa-test`, removed afterwards).
   New betas: change the jar link and changelog in
   the first post.
+- Logo (2026-12-24): permission to use the GoWA logo as the marketplace icon
+  asked in https://github.com/aldinokemal/go-whatsapp-web-multidevice/discussions/1098 ;
+  add it to forum thread 171444 only after a yes (image at the top of the first
+  post, with credit to the GoWA project and Renée French for the Go gopher).
