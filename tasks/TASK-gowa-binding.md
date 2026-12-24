@@ -179,6 +179,5 @@ Installation-specific details (hosts, accounts, deployment, webhook set-up) are 
 - Logo (2026-12-24): permission to use the GoWA logo as the marketplace icon
   asked in https://github.com/aldinokemal/go-whatsapp-web-multidevice/discussions/1098 ;
   permission granted by the GoWA owner the same day (`gallery/gowa.svg`; community
-  marketplace, add-on store, openHAB documentation). The user adds it to the top
-  of the first post of forum thread 171444, with credit to the GoWA project and
-  Renée French for the Go gopher.
+  marketplace, add-on store, openHAB documentation). Added 2026-12-24 to the first post of forum thread
+  171444 with both credits; thank-you posted in the discussion.
