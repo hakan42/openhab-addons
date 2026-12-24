@@ -181,3 +181,22 @@ Installation-specific details (hosts, accounts, deployment, webhook set-up) are 
   permission granted by the GoWA owner the same day (`gallery/gowa.svg`; community
   marketplace, add-on store, openHAB documentation). Added 2026-12-24 to the first post of forum thread
   171444 with both credits; thank-you posted in the discussion.
+
+## Stage 2 review (2026-12-24, user: "start thinking about stage two")
+
+Checked `gowa-binding-stage-2-wip` (`714b02069f`) against GoWA v10.8.0 source.
+Nothing changed on the branch.
+
+- Holds: `X-Webhook-Signature-256` over `<timestamp>.<body>`, re-signed on every
+  retry; `from` is the phone JID when the gateway can resolve the LID;
+  signature header, `/send/interactive` and `interactive_reply` exist since
+  v10.0.0; a device webhook takes several comma-separated URLs.
+- Risk: buttons are experimental upstream and only verified on Android. A poll
+  (`/send/poll`, vote delivered by webhook) is the possible alternative. Test
+  rendering on the real phone before building further.
+- Gaps: unresolved LID sender is dropped silently (also match `from_lid`, log
+  at debug); prompts are lost on restart; `decisionMessageId` may not be
+  updated yet when the trigger rule runs; `sendPrompt` varargs not tried from
+  Python Scripting or the UI; no live test of the webhook.
+- SPEC-gowa-binding.md is out of date (signature header, status endpoint,
+  GoWA version); README names v10.7.0 for the signature header.
