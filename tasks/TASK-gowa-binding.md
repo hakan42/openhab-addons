@@ -200,3 +200,10 @@ Nothing changed on the branch.
   Python Scripting or the UI; no live test of the webhook.
 - SPEC-gowa-binding.md is out of date (signature header, status endpoint,
   GoWA version); README names v10.7.0 for the signature header.
+
+Live test (2026-12-24, sent directly through the gateway, Android phone): both
+quick-reply buttons and a poll show and work. A tap greys out that button and
+sends a visible reply quoting the prompt with the label as text; the other
+button stays active (the prompt store accepts only the first answer). iPhone
+not tested. Recommendation: stay with buttons, no poll support for now. What
+the gateway delivers to a webhook for the tap is not yet verified.
