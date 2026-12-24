@@ -240,3 +240,8 @@ removed afterwards (none before, no global webhook).
   delivery. A forum example draft is in `local/`.
 - Not tested: an iPhone round trip (the earlier iPhone test bypassed openHAB),
   an unresolved LID sender.
+
+Group prompts (2026-12-24, `ac51e14ea8`): answers can never match (the sender
+is a member, the recipient the group). README says one-to-one only, and the
+binding logs a warning when receiving is on and a prompt goes to a `@g.us`
+recipient. 80 tests, build and static analysis clean.
