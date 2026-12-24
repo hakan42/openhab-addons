@@ -234,5 +234,9 @@ removed afterwards (none before, no global webhook).
   second tap on an answered question triggered nothing.
 - DSL `sendPrompt` with `id=Label` varargs works. `receivedEvent` is a plain
   String there; the README example was fixed and then verified.
-- Not tested: Python Scripting `sendPrompt`, an iPhone round trip, an
-  unresolved LID sender.
+- Python Scripting (same day, second throwaway instance): `sendPrompt(None,
+  text, "a=Yes", "b=No")` works; `input["event"].getEvent()` returns the button
+  id as `str`. The receiving side was tested with a locally signed, simulated
+  delivery. A forum example draft is in `local/`.
+- Not tested: an iPhone round trip (the earlier iPhone test bypassed openHAB),
+  an unresolved LID sender.
