@@ -146,7 +146,7 @@ empty or null sets `UNDEF` (navigation: see below).
 | `charger-power` | Number:Power | adv | `charger_power` (seen) |
 | `charge-energy-added` | Number:Energy | adv | `charge_energy_added` (seen) |
 | `charge-limit-soc` | Number:Dimensionless | adv | `charge_limit_soc` (seen) |
-| `charge-amps`, `charger-voltage`, `charge-rate`, `time-to-full-charge`, `battery-range`, `estimated-battery-range` | as Teslascope | adv | `charger_actual_current`, `charger_voltage`, `charge_rate`, `time_to_full_charge`, `battery_range`, `est_battery_range` |
+| `charge-amps`, `charger-voltage`, `charge-rate`, `time-to-full-charge`, `battery-range` | as Teslascope | adv | `charger_actual_current`, `charger_voltage`, `charge_rate`, `time_to_full_charge`, `battery_range`, `est_battery_range` |
 | `odometer` | Number:Length | std | `odometer` (seen) |
 | `speed` | Number:Speed | std | `speed` |
 | `shift-state` | String | adv | `shift_state` (seen) |

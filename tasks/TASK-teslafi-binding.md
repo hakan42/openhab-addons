@@ -90,6 +90,21 @@ files and live testing: `specs/SPEC-addon-conventions.md`. Installation details:
 - [x] Stage 1 committed as `[teslafi] Initial contribution` (build and tests
       green on Java 21) and pushed to the fork; stage 2 branch moved onto it.
 
+## Fixes from the first live tests (done)
+- [x] `sentry-mode` and `valet-mode` are ON for every value but 0 (TeslaFi
+      sends 3 for sentry mode).
+- [x] Odometer, ranges and speed are miles whatever `measure` says.
+- [x] `last-update`, `data-age` and `data-stale` show old data (no thing
+      status: a sleeping car holds old data too).
+- [x] `estimated-battery-range` dropped: TeslaFi's value does not move.
+- [x] No live camera field in the answer.
+
+## Open from the live tests
+- [ ] **Startup race.** With a jar that is new at startup, the things file was
+      once read before the channel types were registered: the thing stayed
+      ONLINE without channels until another restart. Hypothesis: the bundle
+      is installed and resolved late.
+
 ## Stage 2 steps (while stage 1 waits for acceptance)
 - [ ] Read TeslaFi's API page (user, logged in) or ask the user for the list of
       commands and their parameters; record it in the spec, not in code.
@@ -97,3 +112,45 @@ files and live testing: `specs/SPEC-addon-conventions.md`. Installation details:
 - [ ] Unit tests with canned command answers (permission error, asleep,
       success, result false with reason).
 - [ ] Live test only with the user's go-ahead, one harmless command first.
+
+## Marketplace publishing (procedure: `specs/SPEC-marketplace-publishing.md`)
+Nothing is released or posted without the user's approval.
+- Name `TeslaFi`, version `1.0.0-beta.1`, tag `teslafi-1.0.0-beta.1`.
+- Asset `org.openhab.binding.teslafi-1.0.0-beta.1.jar`, built from the tagged
+  commit.
+- Title `TeslaFi Binding [5.3.0.0;6.0.0.0)`; tags `binding`, `beta`, `published`.
+- Requirements: a TeslaFi account and its API token.
+- No add-on of this name in the openHAB distribution (upstream main has
+  `tesla`, `teslapowerwall`, `teslascope`; checked 2026-12-24).
+- Thread URL: none yet. Logo: none; only with the owner's permission.
+- Before release: startup race (see above), README check, deploy and check the
+  exact jar that will be released.
+
+## Drive check (done)
+- [x] Units match the dashboard.
+- [x] Destination, minutes to arrival, gear and speed appear about a minute
+      after the data turns fresh and are `UNDEF` within two polls of parking.
+- [x] A newly offered software version shows in `software-update-available`
+      and `software-update-version`.
+
+## Findings from the charge stop 2026-12-24 (reported by the configuration side)
+Done 2026-12-24 (7a8d782133, deployed by Jenkins build 4): time-to-full-charge
+as Number:Time, charge-rate channel, README notes. Open: the two unmapped
+battery channels.
+- [x] `time-to-full-charge`: hours, can stay frozen during a charge, empty after
+      unplugging. Proposal: `Number:Time` plus README note.
+- [x] `charge_rate` is miles per hour and not mapped (the spec lists a
+      `charge-rate` channel): add it, or mention it in the README unit note.
+- [x] README: `charger_power` is kW; `charger-voltage` and `charge-amps` are
+      meaningless on a fast charge.
+- [x] README notes: `charging_state` and gear `P` change one sample before
+      `carState`; `speed` keeps its value in the `P` sample; `Sleeping` flickers
+      at wake-up; a car-side reboot freezes `Date` for about 2 minutes.
+- [x] `charge-energy-added` keeps its value after a charge (reset at the next
+      one not checked).
+- [ ] Possible channels, not mapped: `lifetime_energy_charged_kwh`,
+      `nominal_full_pack_energy_kwh`.
+
+## Beta gate (user, 2026-12-24)
+- [ ] After the drives of 2026-12-25 show no anomalies (check events.log and
+      openhab.log for build 4, commit 7a8d782133), cut `1.0.0-beta.1`.
