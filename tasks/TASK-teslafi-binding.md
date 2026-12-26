@@ -103,7 +103,8 @@ files and live testing: `specs/SPEC-addon-conventions.md`. Installation details:
 - [ ] **Startup race.** With a jar that is new at startup, the things file was
       once read before the channel types were registered: the thing stayed
       ONLINE without channels until another restart. Hypothesis: the bundle
-      is installed and resolved late.
+      is installed and resolved late. One start from a cleared cache
+      (2026-12-25) did not show it.
 
 ## Stage 2 steps (while stage 1 waits for acceptance)
 - [ ] Read TeslaFi's API page (user, logged in) or ask the user for the list of
@@ -123,8 +124,9 @@ Nothing is released or posted without the user's approval.
 - No add-on of this name in the openHAB distribution (upstream main has
   `tesla`, `teslapowerwall`, `teslascope`; checked 2026-12-24).
 - Thread URL: none yet. Logo: none; only with the owner's permission.
-- Before release: startup race (see above), README check, deploy and check the
-  exact jar that will be released.
+- `1.0.0-beta.1` released 2026-12-26 from 7a8d782133; the released jar was
+  installed and checked, with the startup race listed as a known issue.
+- [ ] Forum thread: the user posts it; then record the thread URL here.
 
 ## Drive check (done)
 - [x] Units match the dashboard.
@@ -152,5 +154,5 @@ battery channels.
       `nominal_full_pack_energy_kwh`.
 
 ## Beta gate (user, 2026-12-24)
-- [ ] After the drives of 2026-12-25 show no anomalies (check events.log and
-      openhab.log for build 4, commit 7a8d782133), cut `1.0.0-beta.1`.
+- [x] Drives of 2026-12-25 without anomalies, a software update included;
+      `1.0.0-beta.1` released.
