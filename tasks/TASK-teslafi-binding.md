@@ -123,10 +123,14 @@ Nothing is released or posted without the user's approval.
 - Requirements: a TeslaFi account and its API token.
 - No add-on of this name in the openHAB distribution (upstream main has
   `tesla`, `teslapowerwall`, `teslascope`; checked 2026-12-24).
-- Thread URL: none yet. Logo: none; only with the owner's permission.
+- Thread URL: see below. Logo: none; only with the owner's permission.
 - `1.0.0-beta.1` released 2026-12-26 from 7a8d782133; the released jar was
   installed and checked, with the startup race listed as a known issue.
-- [ ] Forum thread: the user posts it; then record the thread URL here.
+- [x] Forum thread (posted by the user):
+      <https://community.openhab.org/t/teslafi-binding-5-3-0-0-6-0-0-0/171507>
+      (title, tags, category and the single jar link checked).
+- [ ] Check on a throwaway openHAB that `marketplace:171507` installs and the
+      jar matches the release asset.
 
 ## Drive check (done)
 - [x] Units match the dashboard.
