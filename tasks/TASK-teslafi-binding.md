@@ -130,8 +130,13 @@ Nothing is released or posted without the user's approval.
 - [x] Forum thread (posted by the user):
       <https://community.openhab.org/t/teslafi-binding-5-3-0-0-6-0-0-0/171507>
       (title, tags, category and the single jar link checked).
-- [ ] Check on a throwaway openHAB that `marketplace:171507` installs and the
-      jar matches the release asset.
+- [x] Marketplace install on a throwaway openHAB 5.3.0 (2026-12-26, removed
+      afterwards): listed as compatible, installed, bundle active, jar matches
+      the release asset. With a dummy token, a UI-style and a `.things` Thing
+      had all 56 channels after three restarts and three starts from a cleared
+      cache. A Thing created over REST before the install stayed without
+      channels until recreated.
+      Install over REST needs `?serviceId=marketplace`.
 
 ## Drive check (done)
 - [x] Units match the dashboard.
