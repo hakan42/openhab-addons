@@ -125,7 +125,8 @@ Nothing is released or posted without the user's approval.
   `tesla`, `teslapowerwall`, `teslascope`; checked 2026-12-24).
 - Thread URL: see below. Logo: `https://teslafi.com/images/LogoNew.png`;
   permission granted by TeslaFi on 2026-12-26.
-- [ ] The user adds the logo and credit to the first post.
+- [x] Logo and credit in the first post; the topic reports it as its image
+  (checked 2026-12-26).
 - `1.0.0-beta.1` released 2026-12-26 from 7a8d782133; the released jar was
   installed and checked, with the startup race listed as a known issue.
 - [x] Forum thread (posted by the user):
