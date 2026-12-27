@@ -256,3 +256,15 @@ Example number replaced with 491231234567; stage 1 rebased on upstream main
 (the old base failed feature verification) and pushed as `2186ba57ba`; stage 2
 rebased on it (`5dcf743eec`). Builds, tests (34 / 80) and static analysis clean.
 PR text drafted in `local/`; the PR is not opened yet.
+
+## Upstream pull request (opened 2026-12-27)
+
+<https://github.com/openhab/openhab-addons/pull/23057>, "[gowa] Initial
+contribution", from `gowa-binding-stage-1` (`2186ba57ba`, one signed-off
+commit, 26 files) into `main`; opened on the user's go-ahead. DCO check passed.
+The description does not mention stage 2.
+
+- While it is under review: fix on `gowa-binding-stage-1`, rebase instead of
+  merging. A push to that branch is also deployed to production.
+- Stage 2 gets rebased after any stage 1 change; no stage 2 PR before stage 1
+  is accepted.
