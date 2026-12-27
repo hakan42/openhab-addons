@@ -268,3 +268,32 @@ The description does not mention stage 2.
   merging. A push to that branch is also deployed to production.
 - Stage 2 gets rebased after any stage 1 change; no stage 2 PR before stage 1
   is accepted.
+
+## Handover (2026-12-27)
+
+State:
+- Stage 1: PR <https://github.com/openhab/openhab-addons/pull/23057> open,
+  mergeable, no comments or reviews yet. Head `2186ba57ba` on
+  `gowa-binding-stage-1`.
+- Stage 2: `5dcf743eec` on `gowa-binding-stage-2-wip`, rebased on stage 1.
+- Beta `gowa-1.0.0-beta.1` is in the marketplace; forum thread
+  <https://community.openhab.org/t/171444> (6 posts, first post links the PR).
+- Production still runs the jar built 2026-12-23. The next Jenkins build
+  installs `2186ba57ba` (only example numbers differ) and restarts openHAB.
+
+Open:
+- Watch the PR for review comments and CI, and the forum thread for feedback.
+  Fixes go to stage 1 (rebase, no merge), then rebase stage 2. Pushing needs
+  `--force-with-lease`; every stage 1 push ends up in production.
+- Stage 2 untested: a full round trip from an iPhone (webhook delivery into
+  openHAB), an unresolved LID sender, the group warning seen live.
+- Stage 2 PR only after stage 1 is accepted; its forum example draft is in
+  `local/`.
+- SPEC-gowa-binding.md is out of date (signature header, status endpoint,
+  GoWA version).
+- User decision pending: the DRAFT specs on `fork-conventions`
+  (`SPEC-addon-conventions.md`, `SPEC-marketplace-publishing.md`).
+
+Working rules: the user posts on the forum; ask before opening PRs and before
+each live test message; nothing about stage 2 in the stage 1 PR; private data
+only in `local/`.
