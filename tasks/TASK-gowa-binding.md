@@ -249,3 +249,10 @@ Group prompts (2026-12-24, `ac51e14ea8`): answers can never match (the sender
 is a member, the recipient the group). README says one-to-one only, and the
 binding logs a warning when receiving is on and a prompt goes to a `@g.us`
 recipient. 80 tests, build and static analysis clean.
+
+## PR preparation (2026-12-27)
+
+Example number replaced with 491231234567; stage 1 rebased on upstream main
+(the old base failed feature verification) and pushed as `2186ba57ba`; stage 2
+rebased on it (`5dcf743eec`). Builds, tests (34 / 80) and static analysis clean.
+PR text drafted in `local/`; the PR is not opened yet.
